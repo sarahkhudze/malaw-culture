@@ -1,70 +1,45 @@
 package com.example.malawi_culture.ui.screens
 
-
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
-import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
-import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.ArrowBack
-import androidx.compose.material.icons.filled.PlayArrow
-import androidx.compose.material3.Card
-import androidx.compose.material3.CardDefaults
-import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
-import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Scaffold
-import androidx.compose.material3.Text
-import androidx.compose.material3.TopAppBar
-import androidx.compose.material3.TopAppBarDefaults
-import androidx.compose.runtime.Composable
-import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.remember
-import androidx.compose.runtime.setValue
+import androidx.compose.material.icons.filled.People
+import androidx.compose.material.icons.filled.Place
+import androidx.compose.material3.*
+import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.navigation.NavController
-import coil.compose.rememberAsyncImagePainter
-import com.example.malawi_culture.data.model.CultureType
 import com.example.malawi_culture.data.repository.TribeRepository
 import com.example.malawi_culture.ui.components.CultureCard
 import com.example.malawi_culture.ui.theme.Gold
 import com.example.malawi_culture.ui.theme.Purple30
 import com.example.malawi_culture.ui.theme.Purple40
 import com.example.malawi_culture.ui.theme.Purple50
-import androidx.compose.ui.draw.alpha
-import androidx.compose.foundation.layout.width
-
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun TribeDetailScreen(
     navController: NavController,
-    tribeId: Int?,
-    modifier: Modifier = Modifier
+    tribeId: Int?
 ) {
+    val context = LocalContext.current
     val tribe = TribeRepository.tribes.find { it.id == tribeId }
     val cultureItems = TribeRepository.getCultureItemsForTribe(tribeId ?: 1)
 
@@ -74,15 +49,9 @@ fun TribeDetailScreen(
         label = "imageAlpha"
     )
 
-    LaunchedEffect(tribe) {
-        imageLoaded = true
-    }
-
     if (tribe == null) {
         Box(
-            modifier = Modifier
-                .fillMaxSize()
-                .background(MaterialTheme.colorScheme.background),
+            modifier = Modifier.fillMaxSize(),
             contentAlignment = Alignment.Center
         ) {
             Text("Tribe not found")
@@ -90,38 +59,40 @@ fun TribeDetailScreen(
         return
     }
 
+    val headerImage = tribe.headerImage
+    Image(
+        painter = painterResource(id = headerImage),
+        contentDescription = tribe.name,
+        modifier = Modifier.fillMaxSize(),
+        contentScale = ContentScale.Crop
+    )
+
+
     Scaffold(
         topBar = {
             TopAppBar(
                 title = {
                     Text(
                         text = tribe.name,
-                        style = MaterialTheme.typography.titleLarge,
                         fontWeight = FontWeight.Bold
                     )
                 },
                 navigationIcon = {
                     IconButton(onClick = { navController.navigateUp() }) {
-                        Icon(
-                            imageVector = Icons.Default.ArrowBack,
-                            contentDescription = "Back"
-                        )
+                        Icon(Icons.Default.ArrowBack, contentDescription = "Back")
                     }
-                },
-                colors = TopAppBarDefaults.topAppBarColors(
-                    containerColor = MaterialTheme.colorScheme.surface.copy(alpha = 0.95f)
-                )
+                }
             )
-        },
-        containerColor = Color.Transparent
+        }
     ) { paddingValues ->
+
         LazyColumn(
             modifier = Modifier
                 .fillMaxSize()
                 .padding(paddingValues)
                 .background(
-                    brush = Brush.verticalGradient(
-                        colors = listOf(
+                    Brush.verticalGradient(
+                        listOf(
                             MaterialTheme.colorScheme.background,
                             Purple30.copy(alpha = 0.1f),
                             MaterialTheme.colorScheme.background
@@ -129,127 +100,72 @@ fun TribeDetailScreen(
                     )
                 )
         ) {
+
+            // ===== HEADER IMAGE =====
             item {
-                // Tribe Image
                 Box(
                     modifier = Modifier
                         .fillMaxWidth()
-                        .height(300.dp)
+                        .height(280.dp)
                 ) {
                     Image(
-                        painter = rememberAsyncImagePainter(
-                            model = tribe.imageUrl,
-                            onSuccess = { imageLoaded = true }
-                        ),
-                        contentDescription = "${tribe.name} tribe",
+                        painter = painterResource(id = headerImage),
+                        contentDescription = tribe.name,
                         modifier = Modifier
                             .fillMaxSize()
-                            .alpha(imageAlpha)
-                            .background(
-                                brush = Brush.verticalGradient(
-                                    colors = listOf(Purple40, Purple30)
-                                )
-                            ),
+                            .alpha(imageAlpha),
                         contentScale = ContentScale.Crop
                     )
 
-                    // Gradient overlay
+                    LaunchedEffect(Unit) {
+                        imageLoaded = true
+                    }
+
                     Box(
                         modifier = Modifier
                             .fillMaxSize()
                             .background(
-                                brush = Brush.verticalGradient(
-                                    colors = listOf(
+                                Brush.verticalGradient(
+                                    listOf(
                                         Color.Transparent,
-                                        MaterialTheme.colorScheme.background.copy(alpha = 0.3f)
+                                        MaterialTheme.colorScheme.background.copy(alpha = 0.6f)
                                     )
                                 )
                             )
                     )
-
-                    // Video play button if available
-                    if (tribe.videoUrl.isNotEmpty()) {
-                        Box(
-                            modifier = Modifier
-                                .align(Alignment.Center)
-                                .size(80.dp)
-                                .clip(CircleShape)
-                                .background(
-                                    brush = Brush.radialGradient(
-                                        colors = listOf(Purple50, Purple40)
-                                    )
-                                ),
-                            contentAlignment = Alignment.Center
-                        ) {
-                            Icon(
-                                imageVector = Icons.Default.PlayArrow,
-                                contentDescription = "Play Video",
-                                tint = Color.White,
-                                modifier = Modifier.size(40.dp)
-                            )
-                        }
-                    }
                 }
+            }
 
+            // ===== BASIC INFO =====
+            item {
                 Spacer(modifier = Modifier.height(24.dp))
 
-                // Tribe Information
-                Column(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .padding(horizontal = 20.dp)
-                ) {
-                    // Region and Population Card
+                Column(modifier = Modifier.padding(horizontal = 20.dp)) {
+
                     Card(
-                        modifier = Modifier.fillMaxWidth(),
                         shape = RoundedCornerShape(16.dp),
-                        elevation = CardDefaults.cardElevation(defaultElevation = 4.dp),
-                        colors = CardDefaults.cardColors(
-                            containerColor = MaterialTheme.colorScheme.surface
-                        )
+                        elevation = CardDefaults.cardElevation(4.dp)
                     ) {
                         Row(
-                            modifier = Modifier
-                                .fillMaxWidth()
-                                .padding(16.dp),
+                            modifier = Modifier.padding(16.dp),
                             verticalAlignment = Alignment.CenterVertically
                         ) {
-                            Column(
-                                modifier = Modifier.weight(1f)
-                            ) {
+
+                            Column(modifier = Modifier.weight(1f)) {
+                                Icon(Icons.Default.Place, contentDescription = null)
+                                Text("Region", fontSize = 12.sp)
                                 Text(
-                                    text = "Region",
-                                    style = MaterialTheme.typography.labelLarge,
-                                    color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.6f)
-                                )
-                                Text(
-                                    text = tribe.region,
-                                    style = MaterialTheme.typography.titleMedium,
+                                    tribe.region,
                                     fontWeight = FontWeight.Bold,
                                     color = MaterialTheme.colorScheme.primary
                                 )
                             }
 
-                            Box(
-                                modifier = Modifier
-                                    .height(40.dp)
-                                    .width(1.dp)
-                                    .background(MaterialTheme.colorScheme.outline.copy(alpha = 0.3f))
-                            )
-
-                            Column(
-                                modifier = Modifier
-                                    .weight(1f)
-                                    .padding(start = 16.dp)
-                            ) {
+                            Column(modifier = Modifier.weight(1f)) {
+                                Icon(Icons.Default.People, contentDescription = null)
+                                Text("Population", fontSize = 12.sp)
                                 Text(
-                                    text = "Population",
-                                    style = MaterialTheme.typography.labelLarge,
-                                    color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.6f)
-                                )
-                                Text(
-                                    text = tribe.population,
-                                    style = MaterialTheme.typography.titleMedium,
+                                    tribe.population,
                                     fontWeight = FontWeight.Bold,
                                     color = MaterialTheme.colorScheme.primary
                                 )
@@ -259,34 +175,27 @@ fun TribeDetailScreen(
 
                     Spacer(modifier = Modifier.height(24.dp))
 
-                    // Description
                     Text(
                         text = "About the ${tribe.name}",
                         style = MaterialTheme.typography.titleLarge,
-                        fontWeight = FontWeight.Bold,
-                        color = MaterialTheme.colorScheme.primary
+                        fontWeight = FontWeight.Bold
                     )
 
                     Spacer(modifier = Modifier.height(12.dp))
 
                     Text(
                         text = tribe.description,
-                        style = MaterialTheme.typography.bodyLarge,
-                        color = MaterialTheme.colorScheme.onBackground.copy(alpha = 0.8f),
-                        lineHeight = 24.sp
+                        lineHeight = 24.sp,
+                        color = MaterialTheme.colorScheme.onBackground.copy(alpha = 0.8f)
                     )
 
                     Spacer(modifier = Modifier.height(32.dp))
 
-                    // Cultural Heritage Section
                     Text(
                         text = "Cultural Heritage",
                         style = MaterialTheme.typography.displaySmall,
-                        fontWeight = FontWeight.Bold,
-                        color = MaterialTheme.colorScheme.primary
+                        fontWeight = FontWeight.Bold
                     )
-
-                    Spacer(modifier = Modifier.height(4.dp))
 
                     Box(
                         modifier = Modifier
@@ -294,15 +203,13 @@ fun TribeDetailScreen(
                             .fillMaxWidth(0.3f)
                             .clip(RoundedCornerShape(2.dp))
                             .background(
-                                brush = Brush.horizontalGradient(
-                                    colors = listOf(Gold, Purple50)
-                                )
+                                Brush.horizontalGradient(listOf(Gold, Purple50))
                             )
                     )
                 }
             }
 
-            // Culture Items
+            // ===== CULTURE CARDS =====
             items(cultureItems) { cultureItem ->
                 CultureCard(
                     cultureItem = cultureItem,
@@ -312,84 +219,33 @@ fun TribeDetailScreen(
                 )
             }
 
+            // ===== FOOD LIST =====
             item {
                 Spacer(modifier = Modifier.height(32.dp))
 
-                // Traditional Foods Section
-                Column(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .padding(horizontal = 20.dp)
-                ) {
+                Column(modifier = Modifier.padding(horizontal = 20.dp)) {
                     Text(
-                        text = "Traditional Foods",
+                        "Traditional Foods",
                         style = MaterialTheme.typography.titleLarge,
-                        fontWeight = FontWeight.Bold,
-                        color = MaterialTheme.colorScheme.primary
+                        fontWeight = FontWeight.Bold
                     )
-
-                    Spacer(modifier = Modifier.height(12.dp))
 
                     tribe.traditionalFoods.forEach { food ->
                         Card(
                             modifier = Modifier
                                 .fillMaxWidth()
                                 .padding(vertical = 4.dp),
-                            shape = RoundedCornerShape(12.dp),
-                            elevation = CardDefaults.cardElevation(defaultElevation = 2.dp),
-                            colors = CardDefaults.cardColors(
-                                containerColor = MaterialTheme.colorScheme.surface.copy(alpha = 0.7f)
-                            )
+                            shape = RoundedCornerShape(12.dp)
                         ) {
                             Text(
-                                text = "• $food",
-                                modifier = Modifier.padding(16.dp),
-                                style = MaterialTheme.typography.bodyMedium,
-                                color = MaterialTheme.colorScheme.onSurface
+                                text = food,
+                                modifier = Modifier.padding(16.dp)
                             )
                         }
                     }
                 }
 
-                Spacer(modifier = Modifier.height(32.dp))
-
-                // Cultural Dances Section
-                Column(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .padding(horizontal = 20.dp)
-                ) {
-                    Text(
-                        text = "Cultural Dances",
-                        style = MaterialTheme.typography.titleLarge,
-                        fontWeight = FontWeight.Bold,
-                        color = MaterialTheme.colorScheme.primary
-                    )
-
-                    Spacer(modifier = Modifier.height(12.dp))
-
-                    tribe.dances.forEach { dance ->
-                        Card(
-                            modifier = Modifier
-                                .fillMaxWidth()
-                                .padding(vertical = 4.dp),
-                            shape = RoundedCornerShape(12.dp),
-                            elevation = CardDefaults.cardElevation(defaultElevation = 2.dp),
-                            colors = CardDefaults.cardColors(
-                                containerColor = MaterialTheme.colorScheme.surface.copy(alpha = 0.7f)
-                            )
-                        ) {
-                            Text(
-                                text = "🎵 $dance",
-                                modifier = Modifier.padding(16.dp),
-                                style = MaterialTheme.typography.bodyMedium,
-                                color = MaterialTheme.colorScheme.onSurface
-                            )
-                        }
-                    }
-                }
-
-                Spacer(modifier = Modifier.height(48.dp))
+                Spacer(modifier = Modifier.height(40.dp))
             }
         }
     }

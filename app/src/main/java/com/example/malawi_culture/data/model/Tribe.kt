@@ -2,6 +2,9 @@ package com.example.malawi_culture.data.model
 
 
 import androidx.compose.ui.graphics.painter.Painter
+import androidx.annotation.DrawableRes
+import com.example.malawi_culture.R
+
 
 data class Tribe(
     val id: Int,
@@ -12,8 +15,13 @@ data class Tribe(
     val traditionalFoods: List<String>,
     val dances: List<String>,
     val culturalPractices: List<String>,
-    val imageUrl: String,
-    val videoUrl: String = ""
+    val headerImage: Int = R.drawable.placeholder,
+
+    @DrawableRes val foodImages: List<Int> = emptyList(),
+    @DrawableRes val danceImages: List<Int> = emptyList(),
+    @DrawableRes val practiceImages: List<Int> = emptyList(),
+    @DrawableRes val attireImages: List<Int> = emptyList(),
+    @DrawableRes val craftImages: List<Int> = emptyList()
 )
 
 data class CultureItem(
@@ -21,8 +29,8 @@ data class CultureItem(
     val title: String,
     val description: String,
     val type: CultureType,
-    val imageUrl: String,
-    val tribeId: Int
+    val tribeId: Int,
+    val imageResList: List<Int> = emptyList()    // multiple images for slideshow
 )
 
 enum class CultureType {
